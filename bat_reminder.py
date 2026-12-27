@@ -2,7 +2,7 @@
 
 Install:  pip install PyQt6
 Test:     python bat_reminder.py --now
-Run:      python bat_reminder.py --every 45
+Run:      python bat_reminder.py --every 10
 """
 import argparse
 import math
@@ -198,9 +198,9 @@ class Reminder(QWidget):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--every", type=float, default=45, help="minutes between reminders")
+    ap.add_argument("--every", type=float, default=10, help="minutes between reminders")
     ap.add_argument("--stay", type=int, default=15, help="seconds on screen")
-    ap.add_argument("--message", default="Time to drink water!")
+    ap.add_argument("--message", default="Hey tech nerd, it's time to drink water!")
     ap.add_argument("--now", action="store_true", help="show one immediately")
     args = ap.parse_args()
     if args.every <= 0 or args.stay <= 0:
