@@ -16,7 +16,7 @@ from PyQt6.QtGui import (QAction, QColor, QFont, QIcon, QImage, QPainter,
 from PyQt6.QtWidgets import QApplication, QMenu, QSystemTrayIcon, QWidget
 
 W, H = 520, 420
-CX = 415  # horizontal position of the figure inside the window
+CX = 435  # horizontal position of the figure inside the window
 TEXT_COLOR = "#d9d9d9"  # colour of the reminder text
 # optional: your own art, saved next to this script
 CUSTOM = [Path(__file__).with_name("character" + ext) for ext in (".png", ".jpg", ".jpeg")]
@@ -85,8 +85,8 @@ def draw_swarm(p, t, strength):
     spread = min(1.0, t / 1.2)
     for i in range(9):
         a = i * 2.4 + t * (0.7 + 0.12 * (i % 3))
-        x = CX + math.cos(a) * (55 + 8 * (i % 5)) * spread
-        y = 190 + math.sin(a * 1.3) * (100 + 10 * (i % 4)) * spread
+        x = CX + math.cos(a) * (42 + 6 * (i % 5)) * spread
+        y = 170 + math.sin(a * 1.3) * (70 + 8 * (i % 4)) * spread
         flap = math.sin(t * 16 + i) * 9
         size = 0.7 + 0.15 * (i % 3)
         p.save()
@@ -176,23 +176,23 @@ class Reminder(QWidget):
             p.scale(1.25, 1.25)
             draw_bat(p)
         else:
-            img = self.art.scaled(220, 280, Qt.AspectRatioMode.KeepAspectRatio,
+            img = self.art.scaled(155, 200, Qt.AspectRatioMode.KeepAspectRatio,
                                   Qt.TransformationMode.SmoothTransformation)
             p.drawPixmap(-img.width() // 2, 0, img)
         p.restore()
 
         p.setOpacity(max(0.0, min(1.0, self.drop)))
-        card = QRectF(20, 150, 270, 100)
+        card = QRectF(100, 140, 230, 80)
         p.setPen(QPen(QColor("#6e6e6e"), 2))
         p.setBrush(QColor("#0d0d0d"))
         p.drawRoundedRect(card, 14, 14)
         p.setPen(QColor(TEXT_COLOR))
-        p.setFont(QFont(self.font().family(), 15, QFont.Weight.Bold))
-        p.drawText(card.adjusted(16, 10, -16, -30),
+        p.setFont(QFont(self.font().family(), 11, QFont.Weight.Bold))
+        p.drawText(card.adjusted(12, 8, -12, -24),
                    Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap, self.message)
         p.setPen(QColor("#8c8c8c"))
-        p.setFont(QFont(self.font().family(), 10))
-        p.drawText(card.adjusted(16, 66, -16, -8), Qt.AlignmentFlag.AlignVCenter,
+        p.setFont(QFont(self.font().family(), 8))
+        p.drawText(card.adjusted(12, 54, -12, -6), Qt.AlignmentFlag.AlignVCenter,
                    "Click to dismiss")
 
 
