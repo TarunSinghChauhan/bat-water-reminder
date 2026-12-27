@@ -16,7 +16,8 @@ from PyQt6.QtGui import (QAction, QColor, QFont, QIcon, QImage, QPainter,
 from PyQt6.QtWidgets import QApplication, QMenu, QSystemTrayIcon, QWidget
 
 W, H = 520, 420
-TEXT_COLOR = "#ffd23f"  # colour of the reminder text
+CX = 415  # horizontal position of the figure inside the window
+TEXT_COLOR = "#d9d9d9"  # colour of the reminder text
 # optional: your own art, saved next to this script
 CUSTOM = [Path(__file__).with_name("character" + ext) for ext in (".png", ".jpg", ".jpeg")]
 
@@ -49,11 +50,11 @@ def ellipse(p, color, x, y, rx, ry):
     p.drawEllipse(QPointF(x, y), rx, ry)
 
 
-def shape(p, color, start, *curves):
+def shape(p, color, start, *curves, edge=None):
     path = QPainterPath(QPointF(*start))
     for cx, cy, x, y in curves:
         path.quadTo(cx, cy, x, y)
-    p.setPen(Qt.PenStyle.NoPen)
+    p.setPen(QPen(QColor(edge), 1) if edge else Qt.PenStyle.NoPen)
     p.setBrush(QColor(color))
     p.drawPath(path)
 
@@ -84,7 +85,7 @@ def draw_swarm(p, t, strength):
     spread = min(1.0, t / 1.2)
     for i in range(9):
         a = i * 2.4 + t * (0.7 + 0.12 * (i % 3))
-        x = 400 + math.cos(a) * (70 + 9 * (i % 5)) * spread
+        x = CX + math.cos(a) * (55 + 8 * (i % 5)) * spread
         y = 190 + math.sin(a * 1.3) * (100 + 10 * (i % 4)) * spread
         flap = math.sin(t * 16 + i) * 9
         size = 0.7 + 0.15 * (i % 3)
@@ -93,10 +94,10 @@ def draw_swarm(p, t, strength):
         p.translate(x, y)
         p.scale(size, size)
         for s in (-1, 1):
-            shape(p, "#6c5b8c", (0, -3), (s * 12, -14 - flap, s * 24, -flap),
-                  (s * 17, 1 - flap / 2, s * 14, 6 - flap / 3), (s * 8, 1, 0, 5))
-            ellipse(p, "#6c5b8c", s * 3, -7, 2, 4)
-        ellipse(p, "#6c5b8c", 0, 0, 5, 7)
+            shape(p, "#000000", (0, -3), (s * 12, -14 - flap, s * 24, -flap),
+                  (s * 17, 1 - flap / 2, s * 14, 6 - flap / 3), (s * 8, 1, 0, 5), edge="#8a8a8a")
+            ellipse(p, "#000000", s * 3, -7, 2, 4)
+        ellipse(p, "#000000", 0, 0, 5, 7)
         p.restore()
 
 
@@ -142,7 +143,7 @@ class Reminder(QWidget):
 
     def arrive(self):
         area = QApplication.primaryScreen().availableGeometry()
-        self.move(area.right() - W - 40, area.top())
+        self.move(area.right() - W + 1, area.top())
         self.leaving = False
         self.born = time.monotonic()
         self.flapper.start()
@@ -165,12 +166,12 @@ class Reminder(QWidget):
         p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
         feet = -240 + 340 * self.drop
         p.setPen(QPen(QColor("#b9c0cc"), 2))
-        p.drawLine(QPointF(400, 0), QPointF(400, feet))
+        p.drawLine(QPointF(CX, 0), QPointF(CX, feet))
 
         draw_swarm(p, time.monotonic() - self.born, max(0.0, min(1.0, self.drop)))
 
         p.save()
-        p.translate(400, feet)
+        p.translate(CX, feet)
         if self.art.isNull():
             p.scale(1.25, 1.25)
             draw_bat(p)
@@ -182,14 +183,14 @@ class Reminder(QWidget):
 
         p.setOpacity(max(0.0, min(1.0, self.drop)))
         card = QRectF(20, 150, 270, 100)
-        p.setPen(QPen(QColor("#f2c14e"), 2))
-        p.setBrush(QColor("#181a24"))
+        p.setPen(QPen(QColor("#6e6e6e"), 2))
+        p.setBrush(QColor("#0d0d0d"))
         p.drawRoundedRect(card, 14, 14)
         p.setPen(QColor(TEXT_COLOR))
         p.setFont(QFont(self.font().family(), 15, QFont.Weight.Bold))
         p.drawText(card.adjusted(16, 10, -16, -30),
                    Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap, self.message)
-        p.setPen(QColor("#9aa0b4"))
+        p.setPen(QColor("#8c8c8c"))
         p.setFont(QFont(self.font().family(), 10))
         p.drawText(card.adjusted(16, 66, -16, -8), Qt.AlignmentFlag.AlignVCenter,
                    "Click to dismiss")
@@ -212,7 +213,7 @@ def main():
     icon = QPixmap(64, 64)
     icon.fill(Qt.GlobalColor.transparent)
     p = QPainter(icon)
-    ellipse(p, "#4aa8ff", 32, 32, 22, 22)
+    ellipse(p, "#8a8a8a", 32, 32, 22, 22)
     p.end()
     tray = QSystemTrayIcon(QIcon(icon))
     menu = QMenu()
